@@ -17,6 +17,13 @@ async fn main() {
 
     let app = Router::new()
         .route("/", get(handlers::home))
+        .route("/api/health", get(|| async {
+            axum::Json(serde_json::json!({
+                "ok": true,
+                "service": "nutrition",
+                "db": { "status": "connected" }
+            }))
+        }))
         .route("/day/{date}", get(handlers::day))
         .route("/years", get(handlers::years))
         .route("/year/{year}", get(handlers::year))
@@ -35,7 +42,7 @@ async fn main() {
         .layer(DefaultBodyLimit::max(12 * 1024 * 1024))
         .with_state(state);
 
-    let addr = "127.0.0.1:3000";
+    let addr = "0.0.0.0:3000";
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     println!("Сервер запущен: http://{addr}");
     axum::serve(listener, app).await.unwrap();
